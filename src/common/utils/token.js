@@ -16,7 +16,7 @@ export const genereateToken = (userId, host, role) => {
       break;
   }
   const accessToken = jwt.sign({ id: userId }, signiture, {
-    notBefore: "30s",
+    notBefore: "10s",
     expiresIn: "30m",
     audience: [role],
     issuer: host,

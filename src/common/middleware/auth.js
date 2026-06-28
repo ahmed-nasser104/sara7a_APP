@@ -2,7 +2,7 @@ import jwt from "jsonwebtoken";
 import { env } from "../../config/env.service.js";
 export const auth = (req, res, next) => {
   const { authorization } = req.headers;
-  console.log(authorization);
+
   const [falgs, token] = authorization.split(" ");
   let signiture = "";
   switch (falgs) {

@@ -7,7 +7,10 @@ export const throwErrors = ({
 } = {}) => {
   throw new Error(message, { cause: { status, extra } });
 };
-export const badRequestError = ({ message = "Bad Request", extra } = {}) => {
+export const badRequestError = ({
+  message = "Bad Request",
+  extra = undefined,
+} = {}) => {
   return throwErrors({
     message,
     status: 400,
@@ -15,7 +18,10 @@ export const badRequestError = ({ message = "Bad Request", extra } = {}) => {
   });
 };
 
-export const unauthorizedError = ({ message = "Unauthorized", extra } = {}) => {
+export const unauthorizedError = ({
+  message = "Unauthorized",
+  extra = undefined,
+} = {}) => {
   return throwErrors({
     message,
     status: 401,
@@ -23,7 +29,10 @@ export const unauthorizedError = ({ message = "Unauthorized", extra } = {}) => {
   });
 };
 
-export const forbiddenError = ({ message = "Forbidden", extra } = {}) => {
+export const forbiddenError = ({
+  message = "Forbidden",
+  extra = undefined,
+} = {}) => {
   return throwErrors({
     message,
     status: 403,
@@ -31,7 +40,10 @@ export const forbiddenError = ({ message = "Forbidden", extra } = {}) => {
   });
 };
 
-export const notFoundError = ({ message = "Not Found", extra } = {}) => {
+export const notFoundError = ({
+  message = "Not Found",
+  extra = undefined,
+} = {}) => {
   return throwErrors({
     message,
     status: 404,
@@ -39,7 +51,10 @@ export const notFoundError = ({ message = "Not Found", extra } = {}) => {
   });
 };
 
-export const conflictError = ({ message = "Conflict", extra } = {}) => {
+export const conflictError = ({
+  message = "Conflict",
+  extra = undefined,
+} = {}) => {
   return throwErrors({
     message,
     status: 409,
