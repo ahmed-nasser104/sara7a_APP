@@ -24,7 +24,6 @@ export const bootstrap = async () => {
   );
   databaseConnetion();
   await redisConnection();
-  await set({ key: "age", value: 20, ttl: 50 });
   app.use(express.json());
   const __fileName = fileURLToPath(import.meta.url);
   const __direName = path.dirname(__fileName);
