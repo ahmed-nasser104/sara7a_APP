@@ -1,6 +1,12 @@
 import { Router } from "express";
 import { successResponce } from "../../common/responce/success.responce.js";
-import { AccessToken, login, signUp, verifyAccount } from "./auth.service.js";
+import {
+  AccessToken,
+  login,
+  signUp,
+  signUpWithGoogle,
+  verifyAccount,
+} from "./auth.service.js";
 import { auth } from "../../common/middleware/auth.js";
 import { validation } from "../../common/middleware/validation.js";
 import {
@@ -23,6 +29,20 @@ router.post(
   },
 );
 
+router.post("/sing-up/mail", async (req, res) => {
+  console.log(req.body);
+
+  const tokenId = req.body.idToken;
+  const clientId =
+    "961847757437-khaapl2h5f1djfurl8rlsl4qo51d0m20.apps.googleusercontent.com";
+  const user = await signUpWithGoogle(tokenId, clientId);
+  successResponce({
+    res,
+    status: 201,
+    message: "User signed successfully",
+    data: user,
+  });
+});
 router.post("/auth/verify", async (req, res) => {
   const user = await verifyAccount(req.body);
   successResponce({

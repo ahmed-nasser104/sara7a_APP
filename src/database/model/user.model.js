@@ -9,7 +9,9 @@ const users = new mongoose.Schema(
     },
     username: {
       type: String,
-      required: true,
+      required: function () {
+        return this.proivider === "system";
+      },
       unique: true,
       trim: true,
       lowercase: true,
@@ -25,7 +27,9 @@ const users = new mongoose.Schema(
 
     password: {
       type: String,
-      required: true,
+      required: function () {
+        return this.proivider === "system";
+      },
     },
 
     profilePic: {
@@ -40,8 +44,10 @@ const users = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    otp: {
+    proivider: {
       type: String,
+      enum: ["google", "system"],
+      default: "system",
     },
   },
   {

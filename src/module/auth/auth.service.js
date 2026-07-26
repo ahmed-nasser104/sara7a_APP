@@ -14,7 +14,8 @@ import {
 } from "../../common/utils/token.js";
 import { userModel } from "../../database/model/user.model.js";
 import joi from "joi";
-
+import { del, get, set } from "../../database/redis/redis.service.js";
+import { OAuth2Client } from "google-auth-library";
 export const signUp = async (data) => {
   const { fullName, username, email, password } = data;
   const activeEmail = await userModel.findOne({ email });
@@ -26,16 +27,15 @@ export const signUp = async (data) => {
     return conflictError({ message: "Email already exist" });
   }
   const otp = Math.floor(100000 + Math.random() * 900000);
-
+  const heashedOtp = await hashData(otp.toString());
   const hashedPassword = await hashData(password);
   const user = await userModel.create({
     fullName,
     username,
     email,
     password: hashedPassword,
-    otp,
   });
-
+  await set({ key: `otp:${user._id}`, value: heashedOtp, ttl: 60 * 5 });
   await sendEmails({
     to: email,
     subject: "Welcome to our app",
@@ -44,17 +44,58 @@ export const signUp = async (data) => {
   return user;
 };
 
+export const signUpWithGoogle = async (tokenId, clientId) => {
+  const client = new OAuth2Client();
+  const ticket = await client.verifyIdToken({
+    idToken: tokenId,
+    audience: clientId,
+  });
+  const payload = ticket.getPayload();
+  if (!payload.email_verified) {
+    return badRequestError({ message: "email not verified" });
+  }
+  console.log(payload);
+
+  const { email, name } = payload;
+  const isExist = await userModel.findOne({ email });
+  if (isExist) {
+    return conflictError({ message: "email already exist" });
+  }
+  const addedUser = await userModel.create({
+    fullName: name,
+    email,
+    isVerified: true,
+    proivider: "google",
+  });
+  if (addedUser) {
+    return addedUser;
+  } else {
+    return badRequestError({ message: "failed to login" });
+  }
+};
+
 export const verifyAccount = async (data) => {
   const { otp, email } = data;
+  console.log(otp);
+
   const isVailid = await userModel.findOne({ email });
+  console.log(isVailid);
+
   if (!isVailid) {
     return notFoundError({ message: "User not found" });
   }
-  if (isVailid.otp != otp) {
+  if (isVailid.isVerified) {
+    return badRequestError({ message: "user already verified" });
+  }
+  const hashedOtp = await get(`otp:${isVailid._id}`);
+  const isValidOtp = await compareData(otp, hashedOtp);
+  console.log("otp:", otp);
+  console.log("hashedOtp:", hashedOtp);
+  if (!isValidOtp) {
     return badRequestError({ message: "invalid otp" });
   }
   isVailid.isVerified = true;
-  isVailid.otp = null;
+  await del(`otp:${isVailid._id}`);
   await isVailid.save();
   return isVailid;
 };
